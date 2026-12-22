@@ -1383,12 +1383,7 @@
   }
 
   function downloadArtwork() {
-    const link = document.createElement("a");
-    link.href = sandArtworkDataUrl();
-    link.download = "sand-studio-sunset-sand-art-" + new Date().toISOString().slice(0, 10) + ".png";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    parent.saveStudioArt(sandArtworkDataUrl(), "日出沙画-" + Date.now() + ".png");
   }
 
   let recordingRecorder = null, recordingStream = null, recordingCanvas = null, recordingContext = null;
@@ -1518,14 +1513,7 @@
   function downloadRecording() {
     if (!recordedVideo || !recordedVideo.size) return;
     const extension = recordedVideoType.startsWith("video/mp4") ? "mp4" : "webm";
-    const url = URL.createObjectURL(recordedVideo);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sand-studio-sand-painting-" + new Date().toISOString().slice(0, 10) + "." + extension;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    parent.saveStudioArt(recordedVideo, "日出沙画-" + Date.now() + "." + extension);
     setStatus("作画视频已开始下载 · " + extension.toUpperCase() + " 格式");
   }
 

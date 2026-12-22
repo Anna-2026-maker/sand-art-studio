@@ -270,8 +270,7 @@ $('pause').onclick=()=>{
 $('sensitivity').oninput=()=>$('sensitivityValue').textContent=Number($('sensitivity').value).toFixed(1)+'×';
 function download(blob,ext){
  if(!blob){$('status').textContent='导出失败，请重试。';return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='声音沙画-'+Date.now()+'.'+ext;
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ parent.saveStudioArt(blob,'声音沙画-'+Date.now()+'.'+ext)
 }
 $('save').onclick=()=>plate.toBlob(blob=>download(blob,'png'));
 $('video').onclick=async()=>{await finish();if(clip)download(clip,format.toLowerCase());else $('status').textContent='没有可导出的视频，请检查麦克风或录制权限。'};

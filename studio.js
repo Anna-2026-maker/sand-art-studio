@@ -1,5 +1,5 @@
 'use strict';
-const pages={sunrise:['sun/index.html','日出沙画'],sound:['lab/index.html','声音作画'],gravity:['lab/gravity.html','重力作画']};
+const pages={sunrise:['sun/index.html?v=2','日出沙画'],sound:['lab/index.html?v=2','声音作画'],gravity:['lab/gravity.html?v=2','重力作画']};
 const rooms=new Map(),home=document.querySelector('#home');
 let active='';
 function navigate(){
@@ -27,3 +27,10 @@ function navigate(){
 window.addEventListener('hashchange',navigate);
 document.querySelector('#help').onclick=()=>document.querySelector('#guide').showModal();
 navigate();
+// Use one download context for all three workspaces, including embedded Safari.
+window.saveStudioArt=function(data,name){
+ const url=typeof data==='string'?data:URL.createObjectURL(data);
+ const a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ if(typeof data!=='string')setTimeout(()=>URL.revokeObjectURL(url),90000)
+};
