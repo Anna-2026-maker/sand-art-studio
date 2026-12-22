@@ -1,5 +1,5 @@
 'use strict';
-const pages={sunrise:['sun/index.html?v=2','日出沙画'],sound:['lab/index.html?v=2','声音作画'],gravity:['lab/gravity.html?v=2','重力作画']};
+const pages={sunrise:['sun/index.html?v=3','日出沙画'],sound:['lab/index.html?v=2','声音作画'],gravity:['lab/gravity.html?v=2','重力作画']};
 const rooms=new Map(),home=document.querySelector('#home');
 let active='';
 function navigate(){

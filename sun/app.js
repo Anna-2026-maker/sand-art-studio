@@ -1383,7 +1383,11 @@
   }
 
   function downloadArtwork() {
-    parent.saveStudioArt(sandArtworkDataUrl(), "日出沙画-" + Date.now() + ".png");
+    canvas.toBlob(function(blob) {
+      if(!blob){setStatus("图片生成失败，请重试");return}
+      parent.saveStudioArt(blob, "日出沙画-" + Date.now() + ".png");
+      setStatus("作品 PNG 已开始下载");
+    }, "image/png");
   }
 
   let recordingRecorder = null, recordingStream = null, recordingCanvas = null, recordingContext = null;
@@ -1540,7 +1544,7 @@
     const miniTool = getMiniToolApi();
     if (!miniTool || typeof miniTool.saveImageToPhotosAlbum !== "function") {
       downloadArtwork();
-      setStatus("作品 PNG 已下载");
+
       closeDrawer();
       return;
     }
