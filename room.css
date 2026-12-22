@@ -1,0 +1,20 @@
+body{background:#fbf9f3;--text:#3d3025;--accent:#b9531d;--muted:#796959;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main>header,main>footer,.topbar{display:none!important}
+main:not(.sand-app){padding:16px max(2vw,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))}
+.canvas-wrap,aside{border:1px solid #e9dfd0;border-radius:17px;box-shadow:none}aside{background:#fffefa}
+aside h2,.intro h1{font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:600;color:#483322}
+button.mode{border-color:#e8dfd0;color:var(--text)}button.mode.active{border-color:#eaa23a;background:#fff4db}
+button.primary,#tools button[aria-pressed=true],.sand-app .toolbar button.active,.sand-app .toolbar button:active{border-color:#ffbc3b;background:#ffbc3b;color:#462a08}
+button.primary{font-weight:600;border-radius:12px}
+button.primary:hover{background:#ffcf69}
+input[type=range]{accent-color:#d17921}.gravity-wrap .canvas-top,.canvas-top,.eyebrow{color:#985419}
+.sand-app .toolbar{background:#fffdf6;border-color:#eddfc9;box-shadow:0 -4px 22px #713d1012;justify-content:safe center}
+.sand-app .toolbar button,.sand-app .brush-control,.sand-app .brush-control output{color:#694820}
+.sand-app .toolbar button{border-color:#ebdfcb}.sand-app .toolbar em{font-size:12px}
+.sand-app .tool-dock{border-radius:16px}.sand-app .drawer-head,.sand-app .project-actions,.sand-app .wind-settings,.sand-app .native-actions,.sand-app .recording-actions,.sand-app .dock-main{background:#fffaf0;border-color:#e8d6ba;color:#563515}
+.sand-app #postNoteButton,.sand-app #postNoteButton+small{display:none!important}
+.sand-app .native-actions{grid-template-columns:1fr}
+.sand-app .wind-settings button,.sand-app .drawer-toggle,.sand-app #saveImageButton{background:#ffbc3b;border-color:#d58b21;color:#432907}
+.sand-app .drawer-toggle b{color:#432907}
+@media(min-width:721px){.workspace .canvas-wrap{height:calc(100dvh - 32px);top:16px;min-height:495px}aside{align-self:start}}
+@media(max-width:720px){main:not(.sand-app){padding:10px 10px max(18px,env(safe-area-inset-bottom))}.workspace .canvas-wrap{height:60svh;min-height:410px}.workspace .gravity-wrap{min-height:430px}}

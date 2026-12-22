@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf9f3"><title>数字沙画画台 · Sand Art Studio</title>
+<link rel="stylesheet" href="studio.css"><script defer src="studio.js"></script></head>
+<body>
+<header>
+<a class="brand" href="#home" aria-label="数字沙画画台首页"><svg width="42" height="38" viewBox="0 0 48 40" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="12" fill="#ffae26"/><path d="M2 25Q11 17 24 23T46 23V40H2Z" fill="#fbf9f3"/><path d="M3 26Q12 19 24 24T45 24M6 32Q12 27 23 31T42 31" stroke="#c35b20" stroke-width="3.4" stroke-linecap="round"/></svg><span>数字沙画画台<small>SAND ART STUDIO</small></span></a>
+<nav aria-label="画台切换"><a href="#sunrise">日出沙画</a><a href="#sound">声音作画</a><a href="#gravity">重力作画</a></nav>
+<button id="help" aria-label="玩法指南"><span>?</span> <b>玩法指南</b></button>
+</header>
+<main id="home">
+<section class="intro"><h1>一粒沙，三种画法</h1><p>用指尖、声音或重力，画一幅属于你的沙画。</p></section>
+<section class="cards" aria-label="选择画台">
+<a href="#sunrise"><div><img src="art/0.webp" alt="" width="800" height="800"><i>01 &nbsp; / &nbsp; TOUCH</i></div><section><h2>日出沙画</h2><p>指尖落沙，擦亮一轮朝阳</p><span>↗</span></section></a>
+<a href="#sound"><div><img src="art/1.webp" alt="" width="800" height="800"><i>02 &nbsp; / &nbsp; SOUND</i></div><section><h2>声音作画</h2><p>轻声哼唱，让沙纹随声生长</p><span>↗</span></section></a>
+<a href="#gravity"><div><img src="art/2.webp" alt="" width="800" height="800"><i>03 &nbsp; / &nbsp; GRAVITY</i></div><section><h2>重力作画</h2><p>倾斜画台，让彩沙、钢珠和摆锤作画</p><span>↗</span></section></a>
+</section>
+<footer><span>小红书 @滚雪球的Anna</span><span>数字沙画画台 &nbsp; / &nbsp; SAND ART STUDIO</span></footer>
+</main>
+<div id="rooms"></div>
+<dialog id="guide"><form method="dialog"><button aria-label="关闭">×</button></form><small>SAND ART STUDIO</small><h2>玩法指南</h2>
+<h3>01　日出沙画</h3><p>按住画布落沙，慢慢移动让沙层变深。用「塑形」推开细沙，用「透光」擦出亮部。打开侧边工具，可吹沙、保存工程或下载作品。</p>
+<h3>02　声音作画</h3><p>点击「开始创作」并允许麦克风访问。拉长一个音，再慢慢改变音高。画台会在本机录下画面和原声，完成后可下载署名海报和视频。</p>
+<h3>03　重力作画</h3><p>先选颜色，再拖动撒沙。开启倾斜控制或用圆盘控制方向。也可以试着让钢珠滚出弧线，或拉开摆锤后松手。</p>
+<p class="note">切换画台时保留当前画面，离开声音画台会结束录制。刷新或关闭网页前，请先保存作品。</p></dialog>
+</body></html>

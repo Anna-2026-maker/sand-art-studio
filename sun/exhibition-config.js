@@ -1,0 +1,1 @@
+window.MANANA_ARTWORKS_API = "";
