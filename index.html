@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff"><title>数字沙画画台 · Sand Art Studio</title>
-<link rel="stylesheet" href="studio.css?v=9"><script defer src="studio.js?v=8"></script><script defer src="sand.js?v=6"></script></head>
+<link rel="stylesheet" href="studio.css?v=12"><script defer src="studio.js?v=12"></script><script defer src="sand.js?v=6"></script></head>
 <body>
 <header>
 <a class="brand" href="#home" aria-label="数字沙画画台首页"><svg width="42" height="38" viewBox="0 0 48 40" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="12" fill="#ffae26"/><path d="M2 25Q11 17 24 23T46 23V40H2Z" fill="#ffffff"/><path d="M3 26Q12 19 24 24T45 24M6 32Q12 27 23 31T42 31" stroke="#c35b20" stroke-width="3.4" stroke-linecap="round"/></svg><span>数字沙画<small>SAND ART STUDIO</small></span></a>
@@ -29,12 +29,12 @@
 <a href="#gravity"><canvas></canvas><strong>03</strong><small>GRAVITY</small><div><h3>重力沙画</h3><p>倾斜画台，让彩沙沿着重力流动。</p></div><b>↗</b></a>
 </div></section>
 <section id="gallery" aria-label="作品画廊">
-<div class="gal-top"><div><small>SAND ART GALLERY</small><h2>作品画廊</h2></div><span>左右拖动浏览 · 点击作品放大</span></div>
-<div id="works" role="group" aria-label="弧形展厅，使用左右方向键浏览" tabindex="0"></div>
-<div class="gal-foot">
-<button id="featured" aria-label="放大当前作品"><small></small><strong></strong> <i>↗</i></button>
-<div class="turn"><button aria-label="向左浏览">←</button><output></output><button aria-label="向右浏览">→</button></div>
-</div></section>
+<div id="hall" tabindex="0" aria-label="拖动或按方向键沿展廊行走"><div id="paper"></div><canvas id="gl"></canvas></div>
+<div class="gui"><div class="modes"><button id="walk" aria-pressed="true">漫游</button><button id="grid" aria-pressed="false">列表</button></div>
+<div class="arrows"><button id="prev" aria-label="后退">←</button><button id="next" aria-label="前进">→</button></div>
+<div class="cap"><small>SAND ART GALLERY</small><h2>作品画廊</h2></div>
+<div class="tips"><span id="hint">滚动或拖动漫游 · 点击画作靠近</span><button id="leave">返回展廊</button><button id="detail">查看作品 ↗</button><a href="#play">返回画台 ↑</a></div>
+</div><div id="catalog" hidden></div></section>
 <footer><span>数字沙画　© 滚雪球的Anna</span><a href="#home">回到顶部　↑</a></footer></main>
 <dialog id="viewer"><form method="dialog"><button aria-label="关闭">×</button></form><img alt=""><div><button aria-label="上一幅">←</button><strong></strong><button aria-label="下一幅">→</button></div><a class="dark"></a></dialog>
 <div id="rooms"></div>
