@@ -123,3 +123,4 @@ header div .guide{margin-right:24px}@media(max-width:740px){header div .guide{di
  @keyframes arrive{from{opacity:0;transform:translateY(14px) scale(.88)}}
 }
 @media(max-height:520px){#viewer{width:min(94vw,450px)}}
+#gallery{overflow:clip}#works:focus-visible{outline:none}#works:focus-visible button[tabindex="0"] img{outline:5px solid #975220}
