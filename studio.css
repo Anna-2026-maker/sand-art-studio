@@ -120,3 +120,4 @@ header div .guide{margin-right:24px}@media(max-width:740px){header div .guide{di
 }
 @media(max-height:540px){#gallery{min-height:320px}.cap h2{font-size:28px}.cap small{font-size:11px}.tips{font-size:11px}.tips button{padding:6px 11px}#viewer{width:75vh}}
 @media(prefers-reduced-motion:no-preference){#viewer[open],.closeup .cap{animation:arrive .35s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(12px)}}}
+#hall{isolation:isolate}

@@ -89,7 +89,7 @@ function preview(ctx,w,h,id){
   ctx.fillStyle=fade;ctx.fillRect(0,0,w,h)
  }
 }
-document.querySelectorAll('main canvas').forEach((canvas,index)=>{
+document.querySelectorAll('.hero canvas,.panels canvas').forEach((canvas,index)=>{
  const box=canvas.parentElement,ctx=canvas.getContext('2d');
  let draw,visible=false,hover=false,focus=false,touch=false,last=0,t=0,x=0,y=0,mx=0,my=0,frame;
  function tick(now){
