@@ -26,18 +26,34 @@ function sky(ctx,w,h){
  const buf=()=>new Float32Array(N);
  const x=buf(),y=buf(),z=buf(),vx=buf(),vy=buf(),shade=buf(),glint=buf();
  const frame=ctx.createImageData(w,h),pixels=new Uint8ClampedArray(w*h*4);
- const base=new Uint8ClampedArray(pixels.length);
- // A warm luminous bed, with finer pigment concentrated along the drift.
- const ridge=u=>.88-.61*u+.138*sin(5.7*u-.74);
- for(let i=0;i<w;i++){
-  const u=i/w,r=ridge(u);
-  for(let j=0;j<h;j++){
-   const v=j/h,d=v-r,k=(j*w+i)*4;
-   const ember=exp(-13*(u-.12)**2-23*(v+.04)**2),gold=exp(-16*(d+.07)**2)*(.28+.72*u),rose=exp(-23*(d-.24)**2);
-   const f=(random()-.5)*7;
-   base[k]=255-5*gold+f;base[k+1]=248-125*ember-86*gold-44*rose+f;
-   base[k+2]=235-156*ember-145*gold-20*rose+f;base[k+3]=255
-  }
+ // Broad pigment washes leave a quiet, warm paper centre.
+ const bed=surface(w,h);
+ bed.fillStyle='#f6f0e8';bed.fillRect(0,0,w,h);
+ function wash(u,v,rx,ry,angle,color,opacity){
+  bed.save();bed.scale(w,h);bed.translate(u,v);bed.rotate(angle);bed.scale(rx,ry);
+  const g=bed.createRadialGradient(0,0,0,0,0,1);
+  for(const r of [0,.2,.4,.6,.8,1])g.addColorStop(r,'rgba('+color+','+opacity*(1-r*r)**2+')');
+  bed.fillStyle=g;bed.fillRect(-1,-1,2,2);bed.restore()
+ }
+ wash(.48,-.06,.61,.42,0,'255,215,102',.63);
+ wash(.015,.46,.19,.13,-.35,'251,166,173',.60);
+ wash(.12,.20,.42,.21,-.79,'255,196,62',.99);
+ wash(.154,.018,.37,.30,-.65,'247,64,11',1);
+ wash(.164,.005,.24,.18,-.58,'237,58,14',.89);
+ wash(.628,.048,.26,.17,-.85,'248,139,105',.62);
+ wash(.91,.221,.27,.24,-.55,'255,145,136',.76);
+ wash(.925,.074,.30,.23,-.69,'255,186,27',.97);
+ wash(.95,.183,.18,.13,-.49,'246,120,51',.60);
+ wash(.983,.695,.29,.17,-.50,'255,224,43',.84);
+ wash(.19,1.01,.43,.15,.05,'255,182,175',.76);
+ wash(.52,1.0,.54,.14,-.28,'255,215,48',.90);
+ wash(.77,.935,.39,.24,.34,'255,166,37',.99);
+ wash(.93,.814,.34,.135,.45,'252,170,171',.94);
+ wash(.79,1.04,.34,.172,-.19,'249,117,49',.78);
+ const base=bed.getImageData(0,0,w,h).data;
+ for(let k=0;k<base.length;k+=4){
+  const f=(random()-.5)*(4+.07*(245-base[k+1]));
+  base[k]+=f;base[k+1]+=f;base[k+2]+=f
  }
  const radius=small*.19,inv=1/(radius*radius);
  let last=0,point=null,stroke=null;
@@ -53,8 +69,8 @@ function sky(ctx,w,h){
   x[i]=random()*w;z[i]=.24+.76*random()**2;
   const u=x[i]/w,b=random(),dust=(random()+random()+random()-1.5);
   let v=random();
-  if(b>.43)v=ridge(u)+dust*(.08+.39*random())+.09*sin(u*7+b*5);
-  if(b>.82)v=.24-.35*u+.065*sin(8*u)+dust*.31;
+  if(b>.43)v=.91+.081*sin(6*u)+dust*.29;
+  if(b>.82)v=.13+.09*cos(6*u)+dust*.32;
   y[i]=((v+2)%1)*h;
   shade[i]=random()<.47?1:-1;
   glint[i]=random()
@@ -96,8 +112,9 @@ function sky(ctx,w,h){
    const ix=X|0,iy=Y|0;
    if(ix>=w-1||iy>=h-1)continue;
    const a=X-ix,b=Y-iy,k=(iy*w+ix)*4;
-   const bright=shade[i]>0,star=glint[i]>.97;
-   const power=star?.78+.21*sin(t*1.6+i):(.23+.59*depth)*(.52+.48*glint[i]);
+   const bright=shade[i]>0,star=glint[i]>.985;
+   const density=Math.min(1,.19+(238-base[k+2])*.007+(Math.abs(vx[i])+Math.abs(vy[i]))*.008);
+   const power=star?.78+.21*sin(t*1.6+i):density*(.23+.59*depth)*(.52+.48*glint[i]);
    const R=bright||star?255:181,G=bright||star?255:71,B=bright||star?247:11;
    blend(k,power*(1-a)*(1-b),R,G,B);blend(k+4,power*a*(1-b),R,G,B);
    blend(k+w*4,power*(1-a)*b,R,G,B);blend(k+w*4+4,power*a*b,R,G,B);

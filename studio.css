@@ -165,17 +165,25 @@ body,body *{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Heit
 
 .portrait{height:auto}
 body:not(.open) nav.landing{position:static;transform:none}
-.hero{text-align:left;justify-items:start;padding:0 6vw}
-.hero h1{font-size:clamp(44px,min(6.2vw,10svh),112px);line-height:1.16;letter-spacing:.015em;margin-top:22px}
-.hero h1::before,.hero h1::after{display:none}
+.hero{color:#764326;isolation:isolate}
+.hero .intro{text-align:center}
+.hero small{font-size:clamp(11px,1.92vw,38px);font-weight:600;letter-spacing:.035em}
+.hero h1{font-size:clamp(24px,4.28vw,88px);line-height:1.24;letter-spacing:.015em;font-weight:600;white-space:nowrap;margin:0}
+.hero h1 span{margin:0 .06em}
+.hero h1:after{top:-.79em;right:.09em}
+.hero h1:before{top:71%;left:-.03em}
+.hero .explore{display:inline-block;pointer-events:auto;font-size:clamp(14px,1.46vw,25px);font-weight:500;letter-spacing:.08em;padding:12px 8px}
+.explore:hover{text-decoration:underline;text-underline-offset:6px}
+.hero .scroll{bottom:2.8%;text-align:center;line-height:1.6;letter-spacing:.08em;font-size:clamp(10px,.75vw,14px);color:#5c331c}
+.hero #pause{background:#fff8;width:38px;height:38px;font-size:13px}
 @media(max-width:760px){
  body:not(.open){--head:calc(66px + env(safe-area-inset-top))}
  body:not(.open) header{padding-bottom:0}
  body:not(.open) nav.landing{gap:3vw;font-size:clamp(11px,3vw,14px)}
  .brand span{display:none}
- .hero h1{font-size:min(12vw,8.6svh)}
+ .hero h1{font-size:8.2vw}.hero small{font-size:3.6vw}
 }
-@media(max-height:500px){.hero h1{font-size:9svh;margin-top:10px}.scroll{display:none}}
+@media(max-height:500px){.hero h1{font-size:min(8vw,9svh)}.scroll{display:none}}
 
 /* City journals */
 .stop{display:grid;align-items:center;grid-template-columns:24% 1fr auto;gap:4vw;padding:26px 0;border-top:1px solid #e9ded2}
