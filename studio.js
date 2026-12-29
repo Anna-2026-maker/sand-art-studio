@@ -289,10 +289,9 @@ visible=entry.isIntersecting;
 if(visible&&!ready){
 ready=true;st.th=st.thTarget=D();st.pose=walkPose();
 if(!reduce)intro={from:{...st.pose,th:st.th+.16,r:st.pose.r-.35},to:st.pose,t0:performance.now()};
-import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(lib=>{
-if(!$('#gl').getContext('webgl2',{antialias:true,powerPreference:'high-performance'}))return;
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.0/build/three.module.js')).then(lib=>{
 gl=gpu(lib);size();gl.render(st.pose)
-}).catch(fallback)
+}).catch(err=>{console.warn('Gallery projection mode:',err.message);fallback()})
 }
 refresh()
 },{threshold:0}).observe(gal);
