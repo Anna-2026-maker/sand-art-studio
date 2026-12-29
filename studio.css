@@ -121,3 +121,42 @@ header div .guide{margin-right:24px}@media(max-width:740px){header div .guide{di
 @media(max-height:540px){#gallery{min-height:320px}.cap h2{font-size:28px}.cap small{font-size:11px}.tips{font-size:11px}.tips button{padding:6px 11px}#viewer{width:75vh}}
 @media(prefers-reduced-motion:no-preference){#viewer[open],.closeup .cap{animation:arrive .35s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(12px)}}}
 #hall{isolation:isolate}
+
+/* Warm limestone walls and ivory floor, including projected mode */
+#gallery{color:var(--ink);background:#f8efdf}
+#paper{background:radial-gradient(ellipse at 54% 37%,#fff9ea,transparent 67%),linear-gradient(#e7d6bd,#f6ecda 50%,#e4cfb1 63%,#f4e6d1 82%)}
+#paper div{box-shadow:4px 9px 24px #683f192b,0 -80px 145px #fff9dcb0}
+#paper img{outline-color:#bf9969}
+.gui{background:linear-gradient(transparent 64%,#fff8eb99)}
+.modes{border-color:#64412745;background:#fffbf2ef}
+.modes button[aria-pressed=true],.arrows button,#detail{background:var(--ink);color:#fffaf4}
+.arrows button:hover,#detail:hover{background:#87461d;color:white}
+.tips button{border-color:#603e2966}
+#catalog small{color:#805f42}
+.event,.bio{display:grid;align-items:center}
+.event{grid-template-columns:1fr 1.45fr auto;gap:6vw;padding:clamp(30px,4vw,70px) 0;border-block:1px solid #e9ded2}
+.event h3{font-size:clamp(24px,2.6vw,44px);margin:14px 0 0;font-weight:500}
+.event small,.bio small,address span,dt{color:#876247}
+.event p,.bio p{font-size:clamp(15px,1.16vw,20px);line-height:1.95;color:#5c4231;text-wrap:pretty}
+#about{scroll-margin-top:var(--head);background:#faf6ef}
+.bio{grid-template-columns:40% 60%;align-items:start}
+.bio article:first-child{padding-right:6vw}
+.vision{border-left:1px solid #decebc;padding-left:6vw}
+.author{display:flex;align-items:center;gap:22px;margin:30px 0 20px}
+.author h2{font-size:clamp(23px,2.3vw,42px);margin:0}
+.portrait{width:clamp(82px,8vw,132px);aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:50%;object-fit:cover;background:radial-gradient(ellipse at 32% 20%,#fff2b3,#ffc35e 58%,#fb8944);font:italic 26px Georgia}
+.vision h2{font:500 clamp(22px,2vw,37px)/1.6 "Songti SC","STSong",serif;margin:28px 0}
+.vision p+p{margin-top:14px}
+address{font:normal 15px/1.8 system-ui;margin-top:28px}
+address span{font-size:14px;display:block}
+address a{text-decoration:underline;text-underline-offset:4px;font-size:clamp(18px,1.45vw,26px)}
+dl{display:grid;grid-template-columns:5em auto;margin:18px 0 0;row-gap:5px}dd{margin:0}
+@media(max-width:840px){nav.landing a:first-child,nav.landing button{display:block}nav.landing{gap:2vw}.event{gap:24px}.bio article:first-child{padding-right:4vw}.vision{padding-left:4vw}}
+@media(max-width:760px){
+ body:not(.open){--head:calc(101px + env(safe-area-inset-top))}
+ body:not(.open) header{padding-bottom:42px}
+ body:not(.open) nav.landing{position:absolute;inset:auto 4% 0;justify-content:space-between;height:42px;gap:0}
+ .event,.bio{grid-template-columns:1fr}.event a{justify-self:start}
+ .bio article:first-child{padding:0 0 42px}.vision{padding:42px 0 0;border:0;border-top:1px solid #decebc}
+ .author{gap:16px;margin-top:22px}.vision h2{margin-top:20px}
+}

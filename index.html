@@ -2,11 +2,11 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff"><title>数字沙画画台 · Sand Art Studio</title>
-<link rel="stylesheet" href="studio.css?v=13"><script defer src="studio.js?v=14"></script><script defer src="sand.js?v=13"></script></head>
+<link rel="stylesheet" href="studio.css?v=15"><script defer src="studio.js?v=15"></script><script defer src="sand.js?v=13"></script></head>
 <body>
 <header>
 <a class="brand" href="#home" aria-label="数字沙画画台首页"><svg width="42" height="38" viewBox="0 0 48 40" fill="none" aria-hidden="true"><circle cx="24" cy="16" r="12" fill="#ffae26"/><path d="M2 25Q11 17 24 23T46 23V40H2Z" fill="#ffffff"/><path d="M3 26Q12 19 24 24T45 24M6 32Q12 27 23 31T42 31" stroke="#c35b20" stroke-width="3.4" stroke-linecap="round"/></svg><span>数字沙画<small>SAND ART STUDIO</small></span></a>
-<nav class="landing"><a href="#play">创作方式</a><a href="#gallery">作品画廊</a><button class="guide">玩法指南</button></nav>
+<nav class="landing"><a href="#play">创作方式</a><a href="#gallery">作品画廊</a><button class="guide">玩法指南</button><a href="#events">线下活动</a></nav>
 <a class="landing dark" href="#play">开始创作　↘</a>
 <nav class="inside"><a href="#sunrise">指尖沙画</a><a href="#sound">声音沙画</a><a href="#gravity">重力沙画</a></nav>
 <div class="inside"><button class="guide">玩法指南</button><a class="back" href="#play">← 返回</a></div>
@@ -33,8 +33,27 @@
 <div class="gui"><div class="modes"><button id="walk" aria-pressed="true">漫游</button><button id="grid" aria-pressed="false">列表</button></div>
 <div class="arrows"><button id="prev" aria-label="后退">←</button><button id="next" aria-label="前进">→</button></div>
 <div class="cap"><small>SAND ART GALLERY</small><h2>作品画廊</h2></div>
-<div class="tips"><span id="hint">滚动或拖动漫游 · 点击画作靠近</span><button id="leave">返回展廊</button><button id="detail">查看作品 ↗</button><a href="#play">返回画台 ↑</a></div>
+<div class="tips"><span id="hint">横滑或拖动漫游 · 点击画作靠近</span><button id="leave">返回展廊</button><button id="detail">查看作品 ↗</button><a href="#events">线下活动 ↓</a></div>
 </div><div id="catalog" hidden></div></section>
+<section class="block" id="events">
+<div class="heading"><div><small>EVENTS</small><h2>线下活动</h2></div><a href="#about">认识作者　↓</a></div>
+<article class="event"><div><small>活动回顾　/　海口 · 明日公园</small><h3>明日生活节</h3></div>
+<p>在明日公园，大家用指尖在 iPad 上撒沙、推沙，画出自己的日出。画好的沙画可以现场印成明信片，把海口的这一刻寄给远方的人。</p>
+<a class="dark" href="#sunrise">体验日出沙画　↗</a></article>
+</section>
+<section id="about" aria-label="作者与项目理念">
+<div class="block bio">
+<article><small>ABOUT THE ARTIST</small>
+<div class="author"><span class="portrait" aria-hidden="true">Anna</span><h2>滚雪球的Anna</h2></div>
+<p>毕业于天津美术学院，互联网大厂设计师，曾就职于网易、携程。作为 AI 创作者，致力于使用 AI 创造美好。</p>
+<address><span>改进意见请投递邮箱</span><a href="mailto:810502717@qq.com">810502717@qq.com</a>
+<dl><dt>小红书</dt><dd>@滚雪球的Anna</dd><dt>WeChat</dt><dd>Whisky-0000</dd></dl></address></article>
+<article class="vision"><small>核心理念　/　OUR PHILOSOPHY</small>
+<h2>在 AI 时代，当获得一幅精美的艺术作品变得前所未有地简单，<br>我们是否依然愿意亲手创作？</h2>
+<p>创作的价值，或许从来不只在于结果。</p>
+<p>它也存在于指尖触碰材料的瞬间、色彩相遇时的惊喜、一次自由的尝试、一场没有标准答案的探索，以及享受创作过程时所获得的快乐。</p>
+<p>AI 帮助我创造了艺术工具。通过 Vibe Coding，我将创意转化为可交互的数字沙画画台，让更多人无需承担高昂的成本或掌握专业技艺，也能体验艺术创作。这也是项目与「科技向善」最直接的联系。</p>
+</article></div></section>
 <footer><span>数字沙画　© 滚雪球的Anna</span><a href="#home">回到顶部　↑</a></footer></main>
 <dialog id="viewer"><form method="dialog"><button aria-label="关闭">×</button></form><img alt=""><div><button aria-label="上一幅">←</button><strong></strong><button aria-label="下一幅">→</button></div><a class="dark"></a></dialog>
 <div id="rooms"></div>

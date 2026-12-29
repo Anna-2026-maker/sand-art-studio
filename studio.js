@@ -15,7 +15,7 @@ for(const a of document.querySelectorAll('nav a')){
 if(a.hash===location.hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
 }
 document.title=(entry?entry[1]+' · ':'')+'数字沙画画台';
-if(!entry){if(['home','play','gallery'].includes(key)) document.getElementById(key).scrollIntoView();return;}
+if(!entry){if(['home','play','gallery','events','about'].includes(key)) document.getElementById(key).scrollIntoView();return;}
 if(!rooms.has(key)){
 const frame=document.createElement('iframe');
 frame.allow='microphone; accelerometer; gyroscope; fullscreen';
@@ -127,9 +127,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene();
-const WALL = new THREE.Color('#26232C');
+const WALL = new THREE.Color('#F6EDDD');
 scene.background = WALL.clone();
-scene.fog = new THREE.Fog(new THREE.Color('#26232C'), 10, 46);
+scene.fog = new THREE.Fog(new THREE.Color('#F6EDDD'), 10, 46);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
 
 scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55));
@@ -142,20 +142,20 @@ stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect
 const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const outerWall = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 160, 1, true),
-new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: gradTex([[0,"#1C1A21"],[0.2,"#2A2730"],[0.6,"#2A2730"],[0.86,"#25222B"],[1,"#18161C"]]) }));
+new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: gradTex([[0,"#E7D5BD"],[0.2,"#F6ECDA"],[0.6,"#F6ECDA"],[0.86,"#F2E6D1"],[1,"#E6D6BF"]]) }));
 outerWall.position.y = H / 2; scene.add(outerWall);
 const innerWall = new THREE.Mesh(new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
-new THREE.MeshBasicMaterial({ map: gradTex([[0,"#1E1C23"],[0.3,"#2E2B35"],[0.8,"#2A2730"],[1,"#1A181F"]]) }));
+new THREE.MeshBasicMaterial({ map: gradTex([[0,"#E5D3B8"],[0.3,"#F4E7D3"],[0.8,"#F6ECDA"],[1,"#EADCC6"]]) }));
 innerWall.position.y = H / 2; scene.add(innerWall);
 function floorTex() {
 const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
 const g = x.createRadialGradient(512, 512, 512 * RIN / R, 512, 512, 512);
-g.addColorStop(0, '#16141A'); g.addColorStop(.55, '#1F1D24'); g.addColorStop(1, '#18161C');
+g.addColorStop(0, '#E0C9A8'); g.addColorStop(.55, '#F3E5D0'); g.addColorStop(1, '#E6D6BF');
 x.fillStyle = g; x.fillRect(0, 0, 1024, 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ map: floorTex() }));
 floor.rotation.x = -Math.PI / 2; scene.add(floor);
-const ceil = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#211E26', side: THREE.BackSide }));
+const ceil = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshBasicMaterial({ color: '#FFF7EC', side: THREE.BackSide }));
 ceil.rotation.x = -Math.PI / 2; ceil.position.y = H; scene.add(ceil);
 
 function radial(inner, outer, a) {
@@ -163,7 +163,7 @@ const c = document.createElement('canvas'); c.width = c.height = 256; const x = 
 const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, inner); g.addColorStop(a, inner); g.addColorStop(1, outer);
 x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const haloTex = radial('rgba(255,196,120,0.95)', 'rgba(255,196,120,0)', .35);
+const haloTex = radial('rgba(255,249,229,0.95)', 'rgba(255,249,229,0)', .35);
 function topGlowTex(rgb, a) {
 const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
 x.save(); x.translate(128, 186); x.scale(1, 1.3);
@@ -176,8 +176,8 @@ const v = x.createLinearGradient(0, 0, 0, 512); v.addColorStop(0, 'rgba(0,0,0,1)
 x.fillStyle = v; x.fillRect(0, 0, 256, 512);
 const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const topGlow = topGlowTex("255,196,120", 0.95);
-const shadowTex = radial('rgba(0,0,0,0.5)', 'rgba(0,0,0,0)', .25);
+const topGlow = topGlowTex("255,249,229", 0.95);
+const shadowTex = radial('rgba(93,56,18,0.27)', 'rgba(0,0,0,0)', .25);
 
 
 const textures=new THREE.TextureLoader();let loaded=0;
@@ -185,12 +185,12 @@ const printTexs=PRINTS.map(p=>{const t=textures.load(p.url,()=>{refresh();if(++l
 function labelTex(p) {
 const c = document.createElement('canvas'); c.width = 640; c.height = 260; const x = c.getContext('2d');
 
-x.fillStyle = '#F2ECE2'; x.font = '500 70px sans-serif'; x.fillText(p.artist, 30, 82);
+x.fillStyle = '#50301C'; x.font = '500 70px sans-serif'; x.fillText(p.artist, 30, 82);
 x.font = 'italic 400 64px sans-serif'; x.fillText(p.title, 30, 150);
 x.font = '400 30px "monospace"'; x.globalAlpha = .7; x.fillText(`${p.year} · SAND ART`, 30, 215);
 const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const frameMat = new THREE.MeshBasicMaterial({ color: '#B8893E' });
+const frameMat = new THREE.MeshBasicMaterial({ color: '#B78C56' });
 const frameGeo = new THREE.BoxGeometry(PW + .07, PH + .07, .06);
 const printGeo = new THREE.PlaneGeometry(PW, PH);
 const GLOW_W = PW * 1.75, GLOW_H = PH * 1.6, GLOW_Y = PY + PH * .276;
@@ -333,12 +333,12 @@ else if(st.mode==='focus'){if(slot===st.focusSlot)show(st.current);else if(slot>
 refresh()
 };
 hall.onpointercancel=hall.onlostpointercapture=()=>{drag=null};
-let wheelEnd=0;
+
 gal.addEventListener('wheel',e=>{
 if(listed||e.ctrlKey||viewer.open)return;
-const r=gal.getBoundingClientRect(),delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)&&(r.top>document.querySelector('header').offsetHeight+15||delta<0&&performance.now()-wheelEnd>550&&st.mode==='walk'))return;
-e.preventDefault();wheelEnd=performance.now();intro=null;
+if(!e.shiftKey&&Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+e.preventDefault();intro=null;
 if(st.mode==='focus')stepBack();else if(st.mode==='walk')st.thTarget-=delta*(e.deltaMode===1?33:1)*.0016;
 refresh()
 },{passive:false});
