@@ -176,3 +176,39 @@ body:not(.open) nav.landing{position:static;transform:none}
  .hero h1{font-size:min(12vw,8.6svh)}
 }
 @media(max-height:500px){.hero h1{font-size:9svh;margin-top:10px}.scroll{display:none}}
+
+/* City journals */
+.stop{display:grid;align-items:center;grid-template-columns:24% 1fr auto;gap:4vw;padding:26px 0;border-top:1px solid #e9ded2}
+.stop:last-child{border-bottom:1px solid #e9ded2}
+.stop-photo{display:block;aspect-ratio:1.85;border-radius:12px;overflow:hidden}
+.stop-photo>*{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s}
+.sunset{background:radial-gradient(circle at 65% 74%,#fff7df 0 17%,transparent 17.5%),linear-gradient(155deg,#fff4da,#ffd68e 50%,#f79560)}
+.stop small,.story small{color:#985220;letter-spacing:.1em}
+.stop h3{font-size:clamp(22px,2.2vw,40px);font-weight:550;margin:12px 0;color:inherit}
+.stop p,.status{font-size:14px;line-height:1.8;color:#795d49}
+.stop p span{display:inline-block}
+a.stop .status{border-radius:32px;background:var(--ink);color:white;padding:10px 20px}
+a.stop:hover img{transform:scale(1.05)}
+.story main{width:min(90%,940px);margin:clamp(46px,7vw,116px) auto}
+.story h1{font-size:clamp(30px,4vw,62px);margin:24px 0;text-wrap:balance}
+.story h1:before,.story h1:after{display:none}
+.story article>p,.story h2{max-width:660px;margin:32px auto;line-height:2;font-size:clamp(16px,1.25vw,20px)}
+.story h2{font-size:clamp(21px,2vw,32px);margin:52px auto 0;line-height:1.5}
+.story h1+p{margin:0 0 44px;font-size:14px;color:#88644d}
+.spread{display:grid;gap:12px;margin:12px 0}
+.cols2{grid-template-columns:repeat(2,1fr)}.cols3{grid-template-columns:repeat(3,1fr)}
+.spread img{display:block;width:100%;align-self:center;border-radius:6px}
+.story footer{width:100%;margin-top:60px}
+#viewer img,#paper img,#catalog img{object-fit:contain;background:#fff9ee}
+#catalog .categories{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.categories button{font-size:13px;padding:7px 14px;border:1px solid #805f4255;border-radius:28px}
+.categories button[aria-pressed=true]{color:white;background:var(--ink)}
+@media(max-width:760px){
+ .stop{grid-template-columns:1fr auto;gap:18px 8px}
+ .stop-photo{grid-column:1/-1}
+ .stop h3{font-size:19px;line-height:1.45;margin:7px 0}
+ .stop p{font-size:13px}.stop p span{display:block}
+ a.stop .status{font-size:12px;padding:8px 12px}
+ .spread{gap:5px;margin:5px 0}.story footer{font-size:13px}
+ .story article>p{margin:24px auto}
+}
