@@ -5,7 +5,7 @@ body.open{overflow:hidden;--head:calc(64px + env(safe-area-inset-top))}iframe{po
 body:not(.open) iframe{--head:calc(64px + env(safe-area-inset-top))}@media(max-width:760px){body:not(.open) iframe{--head:calc(58px + env(safe-area-inset-top))}}
 html{scroll-behavior:smooth}
 body{--paper:white;--ink:#482916;--accent:#87461d;--head:calc(72px + env(safe-area-inset-top))}
-header,footer,.brand,nav,.heading,#viewer div,#works span{display:flex;align-items:center;justify-content:space-between}
+header,footer,.brand,nav,.heading,#viewer div{display:flex;align-items:center;justify-content:space-between}
 header{position:sticky;z-index:3;top:0;height:var(--head);background:white;padding:env(safe-area-inset-top) max(4vw,env(safe-area-inset-right)) 0 max(4vw,env(safe-area-inset-left));border-bottom:1px solid #43210d14;font-size:14px}
 .brand{font-size:19px;letter-spacing:.14em;line-height:1.15;font-weight:600;gap:9px}
 small,.scroll{display:block;font:12px Arial,sans-serif;letter-spacing:.17em}
@@ -35,7 +35,7 @@ h1:before{left:0;top:92%;transform:rotate(180deg)}
 .heading small,em{color:#8c654d}
 h2,h3,p{margin:0}
 h2{font-size:clamp(30px,3vw,60px);font-weight:500;margin-top:8px;line-height:1.25}
-.panels,#works{display:grid;grid-template-columns:repeat(3,1fr)}
+.panels{display:grid;grid-template-columns:repeat(3,1fr)}
 .panels{border:1px solid #e8e3df;overflow:hidden;border-radius:19px}
 .panels a{position:relative;padding:2.3vw;height:clamp(380px,32vw,620px);display:flex;flex-direction:column;align-items:flex-start;isolation:isolate}
 .panels a+a{border-left:1px dashed #ddd4cd}
@@ -46,11 +46,7 @@ h2{font-size:clamp(30px,3vw,60px);font-weight:500;margin-top:8px;line-height:1.2
 .panels h3{font-size:clamp(24px,2.2vw,44px);font-weight:500;margin-bottom:10px}
 .panels p{font-size:clamp(13px,1.12vw,21px)}
 .panels b{position:absolute;right:2.3vw;top:2.6vw;padding:0;text-align:center;width:44px;line-height:44px;border-radius:50%;font-size:22px}
-#gallery,footer{border-top:1px solid #e8e3df}
-#works{gap:40px 2vw}
-#works img{display:block;width:100%;aspect-ratio:1;border-radius:10px;transition:transform .4s}
-#works button:hover img{transform:translateY(-6px)}
-#works span{margin-top:14px;font-size:18px}em{font:13px system-ui}
+footer{border-top:1px solid #e8e3df}
 footer{padding:36px 0;font-size:14px}
 #viewer{width:min(94vw,74dvh);text-align:center;padding:18px}
 #viewer img{display:block;width:100%;aspect-ratio:1}
@@ -73,11 +69,56 @@ header,.dark{font-size:13px}header .dark{padding:9px 12px}
 .panels small{font-size:10px;margin-top:3px}
 h1{font-size:8vw}.hero p{letter-spacing:.01em;font-size:13px}
 .hero .dark{font-size:14px;padding:12px 18px}
-#works{grid-template-columns:repeat(2,1fr);gap:24px 12px}
-#works span{font-size:15px;margin-top:7px}em{font-size:11px}
 footer{font-size:12px}.heading{margin-bottom:22px;font-size:14px}
 }
 @media(max-width:480px){nav.landing button{display:none}.inside{font-size:12px}.brand small{display:none}}
 @media(max-height:520px) and (orientation:landscape){body.open{--head:46px}.hero{min-height:305px}.hero p{margin:10px 0 16px}.scroll{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 header div .guide{margin-right:24px}@media(max-width:740px){header div .guide{display:none}}
+/* The floor and the wall share a vanishing point. */
+#gallery{position:relative;isolation:isolate;overflow:hidden;scroll-margin-top:var(--head);height:clamp(560px,56vw,calc(100svh - var(--head)));background:radial-gradient(ellipse at 50% 43%,#fffdf7 4%,#fff9eb 42%,#f7e7d1 95%);border-top:1px solid #f1e4d5}
+#gallery:before{content:"";position:absolute;inset:54% -13% -55%;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 0,#e6d4b8,transparent 38%),linear-gradient(#f4e5cf,#fff8ed 46%);box-shadow:0 -8px 36px #8851120b;filter:blur(5px);z-index:-1}
+.gal-top,.gal-foot,.turn{display:flex;align-items:center;justify-content:space-between}
+.gal-top,.gal-foot{position:absolute;inset:7% 4% auto;pointer-events:none;z-index:2}
+.gal-top span{font-size:14px;letter-spacing:.06em}
+.gal-foot{inset:auto 4% 6%;align-items:flex-end}
+.gal-foot button{pointer-events:auto}
+#featured{text-align:left;line-height:1.15}
+#featured strong{font-size:clamp(40px,5.25vw,100px);font-weight:500;letter-spacing:.04em}
+#featured small{margin-bottom:12px;font-size:13px;letter-spacing:.12em}
+#featured i{font:clamp(20px,2.3vw,36px) Arial;vertical-align:top}
+.turn{gap:20px}
+.turn button,#viewer div button{width:48px;height:48px;border-radius:50%;background:var(--ink);color:white;font:23px Arial;transition:background .25s,transform .25s}
+.turn button:hover,#viewer div button:hover{background:#8e4518;transform:scale(1.05)}
+.turn output{font:15px monospace}
+#works{position:absolute;inset:17% 0 20%;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+#works:focus-visible{outline:1px solid #88511255;outline-offset:-4px}
+#works.moving,#works.moving button{cursor:grabbing}
+#works button{position:absolute;left:50%;top:49%;width:300px;height:300px;margin:-150px;will-change:transform;cursor:zoom-in}
+#works img{display:block;width:100%;height:100%;pointer-events:none;box-sizing:border-box;border:4px solid #fffdf6;outline:1px solid #9f795c61;box-shadow:1px 3px 0 #ae8d64,3px 7px 12px #6d391d28,4px 18px 42px #9063371c;transition:transform .36s,box-shadow .36s}
+#works span{display:block;margin-top:19px;font-size:23px;font-weight:550;letter-spacing:.05em}
+#works em{display:block;font:16px system-ui;color:#775238;letter-spacing:.06em}
+#works:not(.moving) button:is(:hover,:focus-visible) img{transform:translateY(-10px) scale(1.05);box-shadow:0 16px 35px #60250842}
+#viewer{width:min(94vw,78dvh,800px);padding:20px;overflow:auto}
+#viewer div{margin:14px auto;font-size:20px}
+#viewer form{z-index:1}
+#viewer img{object-fit:contain}
+@media(max-width:760px){
+ #gallery{height:clamp(490px,75svh,670px)}
+ .gal-top{display:block;text-align:center}
+ .gal-top span{display:block;font-size:12px;margin-top:10px}
+ #works{inset:23% 0 19%}
+ .turn{gap:10px}.turn button,#viewer div button{width:40px;height:40px}
+ .turn output{font-size:12px}
+ #featured small{font-size:11px;margin-bottom:6px}
+ #featured strong{font-size:32px}
+ #viewer{padding:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #gallery{height:445px}.gal-top{top:3%}.gal-foot{bottom:3%}
+ #viewer img{max-height:49dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+ #viewer[open]{animation:arrive .32s ease-out}
+ @keyframes arrive{from{opacity:0;transform:translateY(14px) scale(.88)}}
+}
