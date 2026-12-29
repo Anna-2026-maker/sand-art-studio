@@ -20,66 +20,93 @@ function noise(w,h){
  }
  ctx.putImageData(p,0,0);return ctx.canvas
 }
-const syncHeader=()=>document.body.classList.toggle('past',scrollY>hero.clientHeight*.54);
-addEventListener('scroll',syncHeader,{passive:true});syncHeader();
 let pushSand=null;
 function sky(ctx,w,h){
- const W=320,H=Math.max(100,Math.min(430,Math.round(W*h/w))),sm=surface(W,H),p=sm.createImageData(W,H),grain=noise(w,h);
- const field=()=>new Float32Array(W*H),vx=field(),vy=field(),groove=field(),dx=field(),dy=field();
- const radius=Math.min(W,H)*.126,aspect=(h/H)/(w/W),grains=Array.from({length:8500},()=>[random(),random(),random()]);
- let stamp=null,prevTime=0;
+ const N=Math.min(108000,Math.floor(w*h*.16)),small=Math.min(w,h);
+ const buf=()=>new Float32Array(N);
+ const x=buf(),y=buf(),z=buf(),vx=buf(),vy=buf(),shade=buf(),glint=buf();
+ const frame=ctx.createImageData(w,h),pixels=new Uint8ClampedArray(w*h*4);
+ const base=new Uint8ClampedArray(pixels.length);
+ // A warm luminous bed, with finer pigment concentrated along the drift.
+ const ridge=u=>.88-.61*u+.138*sin(5.7*u-.74);
+ for(let i=0;i<w;i++){
+  const u=i/w,r=ridge(u);
+  for(let j=0;j<h;j++){
+   const v=j/h,d=v-r,k=(j*w+i)*4;
+   const ember=exp(-13*(u-.12)**2-23*(v+.04)**2),gold=exp(-16*(d+.07)**2)*(.28+.72*u),rose=exp(-23*(d-.24)**2);
+   const f=(random()-.5)*7;
+   base[k]=255-5*gold+f;base[k+1]=248-125*ember-86*gold-44*rose+f;
+   base[k+2]=235-156*ember-145*gold-20*rose+f;base[k+3]=255
+  }
+ }
+ const radius=small*.19,inv=1/(radius*radius);
+ let last=0,point=null,stroke=null;
  pushSand=(u,v,start)=>{
-  const x=u*W,y=v*H,now=performance.now();
-  if(start||!stamp||now-stamp.time>160)stamp={x,y};
-  const sx=x-stamp.x,sy=y-stamp.y,len=Math.hypot(sx,sy*aspect),steps=Math.max(1,Math.ceil(len/(radius*.3)));
-  for(let k=1;k<=steps;k++){
-   const X=stamp.x+sx*k/steps,Y=stamp.y+sy*k/steps;
-   for(let j=Math.max(0,Math.floor(Y-radius/aspect));j<Math.min(H,Y+radius/aspect);j++){
-    for(let i=Math.max(0,Math.floor(X-radius));i<Math.min(W,X+radius);i++){
-     const a=(i-X)/radius,b=(j-Y)*aspect/radius,r=a*a+b*b;
-     if(r>=1)continue;
-     const n=j*W+i,f=(1-r)**3,power=Math.min(1,(start?.8:.08)+len/(steps*radius)*2);
-     vx[n]+=f*(sx/steps*.54+a*power*radius*.64);
-     vy[n]+=f*(sy/steps*.54+b*power*radius*.64/aspect);
-     groove[n]=Math.max(-1,Math.min(1,groove[n]+power*f*(12*r-1.55)));
+  const now=performance.now(),X=u*w,Y=v*h;
+  if(start||!point||now-point.time>160)point={X,Y};
+  if(!stroke)stroke={x:point.X,y:point.Y};
+  stroke.X=X;stroke.Y=Y;stroke.tap=start||stroke.tap;
+  point={X,Y,time:now}
+ };
+ // Store the same grains between frames. Subpixel coverage keeps slow motion smooth.
+ for(let i=0;i<N;i++){
+  x[i]=random()*w;z[i]=.24+.76*random()**2;
+  const u=x[i]/w,b=random(),dust=(random()+random()+random()-1.5);
+  let v=random();
+  if(b>.43)v=ridge(u)+dust*(.08+.39*random())+.09*sin(u*7+b*5);
+  if(b>.82)v=.24-.35*u+.065*sin(8*u)+dust*.31;
+  y[i]=((v+2)%1)*h;
+  shade[i]=random()<.47?1:-1;
+  glint[i]=random()
+ }
+ function blend(k,a,red,green,blue){
+  pixels[k]+=(red-pixels[k])*a;pixels[k+1]+=(green-pixels[k+1])*a;pixels[k+2]+=(blue-pixels[k+2])*a
+ }
+ const stride=1+Math.ceil(w/16),rows=1+Math.ceil(h/16);
+ const fx=new Float32Array(stride*rows),fy=new Float32Array(stride*rows);
+ return t=>{
+  const dt=Math.min(.075,t-last);last=t;
+  pixels.set(base);
+  const friction=exp(-dt*3.25),s=stroke;stroke=null;
+  const dx=s?s.X-s.x:0,dy=s?s.Y-s.y:0,len=dx*dx+dy*dy;
+  const force=Math.min(1,s?.tap?1:sqrt(len)/radius*3);
+  // Sample the smooth current once per cell, then apply grain inertia individually.
+  for(let j=0,k=0;j<rows;j++)for(let i=0;i<stride;i++,k++){
+   const u=(16*i+8)*tau/w,v=(16*j+8)*tau/h;
+   const flow=sin(u+v-t*.19),eddy=cos(2*u-v+t*.23);
+   fx[k]=small*(.024+.028*flow-.018*eddy+.015*sin(v*2+t*.31));
+   fy[k]=small*(-.012+(.007*cos(u+t*.21)-.028*flow-.036*eddy)*h/w)
+  }
+  for(let i=0;i<N;i++){
+   let X=x[i],Y=y[i],depth=z[i];
+   if(s){
+    const p=Math.max(0,Math.min(1,((X-s.x)*dx+(Y-s.y)*dy)/(len||1)));
+    const a=X-s.x-dx*p,b=Y-s.y-dy*p,d=(a*a+b*b)*inv;
+    if(d<1){
+     const m=(1-d)**3*force*(.35+depth);
+     vx[i]+=m*(dx*3.8+2.6*a-b*2);
+     vy[i]+=m*(dy*3.8+2.6*b+a*2)
     }
    }
-  }
-  stamp={x,y,time:now}
- };
- return (t,mx,my)=>{
-  const dt=Math.max(.01,Math.min(.08,t-prevTime));prevTime=t;
-  const decay=exp(-dt*1.55),drag=exp(-dt*7),fade=exp(-dt*2.3),flow=dt*10;
-  for(let y=0,n=0;y<H;y++){
-   for(let x=0;x<W;x++,n++){
-    dx[n]=Math.max(-35,Math.min(35,dx[n]*decay+flow*vx[n]));dy[n]=Math.max(-35,Math.min(35,dy[n]*decay+flow*vy[n]));
-    vx[n]*=drag;vy[n]*=drag;groove[n]*=fade;
-    const u=(x-dx[n])/W,v=(y-dy[n])/H;
-    const wave=sin(5*u+t*.36+v*2),swell=cos(9*u-t*.28+v*3);
-    const ridge=.97-u*.67+.125*wave+.053*swell+.06*my;
-    const fire=exp(-12*(u-.08-.08*sin(.38*t))**2-32*(v+.065)**2);
-    const band=exp(-16*(v-ridge)**2)*Math.min(1,Math.max(.16,u*1.5));
-    const gold=exp(-34*(v-ridge+.15)**2),peach=exp(-36*(v-ridge-.19)**2);
-    const glow=exp(-13*(u-.95)**2-14*(v-.06)**2);
-    const haze=exp(-70*(v-.056+.076*wave)**2);
-    const tint=groove[n]*37;
-    p.data[n*4]=255-6*band-12*fire-tint*.12;
-    p.data[n*4+1]=248-132*fire-78*band-32*gold-53*peach-46*glow-15*haze-tint;
-    p.data[n*4+2]=237-151*fire-121*band-83*gold-26*peach-61*glow-28*haze-tint*1.8;
-    p.data[n*4+3]=255
+   vx[i]*=friction;vy[i]*=friction;
+   const cell=(X>>4)+(Y>>4)*stride;
+   X+=dt*(vx[i]+depth*fx[cell]);Y+=dt*(vy[i]+depth*fy[cell]);
+   if(X<0||X>=w)X-=w*Math.floor(X/w);if(Y<0||Y>=h)Y-=h*Math.floor(Y/h);
+   x[i]=X;y[i]=Y;
+   const ix=X|0,iy=Y|0;
+   if(ix>=w-1||iy>=h-1)continue;
+   const a=X-ix,b=Y-iy,k=(iy*w+ix)*4;
+   const bright=shade[i]>0,star=glint[i]>.97;
+   const power=star?.78+.21*sin(t*1.6+i):(.23+.59*depth)*(.52+.48*glint[i]);
+   const R=bright||star?255:181,G=bright||star?255:71,B=bright||star?247:11;
+   blend(k,power*(1-a)*(1-b),R,G,B);blend(k+4,power*a*(1-b),R,G,B);
+   blend(k+w*4,power*(1-a)*b,R,G,B);blend(k+w*4+4,power*a*b,R,G,B);
+   if(star&&ix>0&&iy>0&&ix<w-2&&iy<h-2){
+    const q=.48*power;
+    blend(k,q,255,255,255);blend(k+4,q,255,255,255);blend(k+w*4,q,255,255,255);blend(k+w*4+4,q,255,255,255)
    }
   }
-  sm.putImageData(p,0,0);ctx.drawImage(sm.canvas,0,0,w,h);
-  ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.96;ctx.drawImage(grain,0,0);
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.15;ctx.drawImage(grain,0,0);
-  for(const [u,v,f] of grains){
-   const n=Math.floor(v*H)*W+Math.floor(u*W);
-   const a=Math.min(1,Math.abs(groove[n])+Math.abs(dx[n]+dy[n])*.05);
-   const X=(u+dx[n]/W)*w,Y=(v+dy[n]/H)*h;
-   ctx.fillStyle=f>.4?'#fff7d2':'#ae4907';ctx.globalAlpha=.065+.13*u+(.55*a);
-   ctx.fillRect(X+sin(v*14+t*.6)*4,Y+cos(u*17+t*.44)*5,.85+f,.85+f)
-  }
-  ctx.globalAlpha=1
+  frame.data.set(pixels);ctx.putImageData(frame,0,0)
  }
 }
 hero.addEventListener('touchmove',e=>{if(paused||e.touches.length!==1||e.target.closest('a,button'))return;const r=hero.getBoundingClientRect(),q=e.touches[0];pushSand?.((q.clientX-r.left)/r.width,(q.clientY-r.top)/r.height,false)},{passive:true});
@@ -130,9 +157,9 @@ document.querySelectorAll('.hero>canvas,.panels canvas').forEach((canvas,index)=
   frame=0;
   if(!visible||index&&!(hover||focus||touch))return;
   const still=index?reduce:paused;
-  if(!draw||!still&&now-last>40){
+  if(!draw||!still&&now-last>(index?40:15)){
    if(!draw){
-    if(!box.clientWidth||!box.clientHeight)return;const ratio=Math.min(2,sqrt((index?560000:2200000)/(box.clientWidth*box.clientHeight)));
+    if(!box.clientWidth||!box.clientHeight)return;const ratio=Math.min(2,sqrt((index?560000:1350000)/(box.clientWidth*box.clientHeight)));
     canvas.width=Math.round(box.clientWidth*ratio);canvas.height=Math.round(box.clientHeight*ratio);
     draw=(index?preview:sky)(ctx,canvas.width,canvas.height,index-1)
    }

@@ -18,3 +18,5 @@ input[type=range]{accent-color:#d17921}.gravity-wrap .canvas-top,.canvas-top,.ey
 .sand-app .drawer-toggle b{color:#432907}
 @media(min-width:721px){.workspace .canvas-wrap{height:calc(100dvh - 32px);top:16px;min-height:495px}aside{align-self:start}}
 @media(max-width:720px){main:not(.sand-app){padding:10px 10px max(18px,env(safe-area-inset-bottom))}.workspace .canvas-wrap{height:60svh;min-height:410px}.workspace .gravity-wrap{min-height:430px}}
+
+body,body *{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Heiti SC",system-ui,sans-serif!important}
