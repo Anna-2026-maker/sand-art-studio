@@ -20,50 +20,84 @@ function noise(w,h){
  }
  ctx.putImageData(p,0,0);return ctx.canvas
 }
+const syncHeader=()=>document.body.classList.toggle('past',scrollY>hero.clientHeight*.54);
+addEventListener('scroll',syncHeader,{passive:true});syncHeader();
+let pushSand=null;
 function sky(ctx,w,h){
- const W=250,H=160,sm=surface(W,H),p=sm.createImageData(W,H),grain=noise(w,h);
- const dots=Array.from({length:4200},()=>[random(),random(),random(),random()]);
+ const W=320,H=Math.max(100,Math.min(430,Math.round(W*h/w))),sm=surface(W,H),p=sm.createImageData(W,H),grain=noise(w,h);
+ const field=()=>new Float32Array(W*H),vx=field(),vy=field(),groove=field(),dx=field(),dy=field();
+ const radius=Math.min(W,H)*.126,aspect=(h/H)/(w/W),grains=Array.from({length:8500},()=>[random(),random(),random()]);
+ let stamp=null,prevTime=0;
+ pushSand=(u,v,start)=>{
+  const x=u*W,y=v*H,now=performance.now();
+  if(start||!stamp||now-stamp.time>160)stamp={x,y};
+  const sx=x-stamp.x,sy=y-stamp.y,len=Math.hypot(sx,sy*aspect),steps=Math.max(1,Math.ceil(len/(radius*.3)));
+  for(let k=1;k<=steps;k++){
+   const X=stamp.x+sx*k/steps,Y=stamp.y+sy*k/steps;
+   for(let j=Math.max(0,Math.floor(Y-radius/aspect));j<Math.min(H,Y+radius/aspect);j++){
+    for(let i=Math.max(0,Math.floor(X-radius));i<Math.min(W,X+radius);i++){
+     const a=(i-X)/radius,b=(j-Y)*aspect/radius,r=a*a+b*b;
+     if(r>=1)continue;
+     const n=j*W+i,f=(1-r)**3,power=Math.min(1,(start?.8:.08)+len/(steps*radius)*2);
+     vx[n]+=f*(sx/steps*.54+a*power*radius*.64);
+     vy[n]+=f*(sy/steps*.54+b*power*radius*.64/aspect);
+     groove[n]=Math.max(-1,Math.min(1,groove[n]+power*f*(12*r-1.55)));
+    }
+   }
+  }
+  stamp={x,y,time:now}
+ };
  return (t,mx,my)=>{
-  let i=0;
-  for(let x=0;x<W;x++){
-   const u=x/W, a=.29-.22*u+.07*cos(6*u+t*.44)+.045*sin(10*u-t*.38)+.08*my,
-   b=.97-.21*u+.085*sin(5.8*u+t*.47)+.045*cos(12*u-t*.34)+.06*my,
-   red=.15+.12*sin(.51*t)+mx*.15, rose=.76+.18*cos(t*.41);
-   for(let y=0;y<H;y++){
-    const v=y/H,d=v-a,e=b-v;
-    const top=1/(1+exp(d*21)),low=1/(1+exp(e*18)),
-    fire=exp(-22*(u-red+.38*v)**2-14*(v+.04)**2),
-    peach=exp(-29*(u-rose-.45*e)**2-35*(e+.02)**2),
-    gold=.5+.5*sin(u*13+v*6+t*.6),
-    sun=.5+.5*cos(u*8+v*10-t*.5);
-    i=(y*W+x)*4;
-    p.data[i]=255-6*top-4*low-10*fire;
-    p.data[i+1]=248-top*(45+49*gold)-90*fire-low*(40+69*sun)+peach*8;
-    p.data[i+2]=237-top*(152-25*gold)-56*fire-low*(161-21*sun)+peach*65;
-    p.data[i+3]=255
+  const dt=Math.max(.01,Math.min(.08,t-prevTime));prevTime=t;
+  const decay=exp(-dt*1.55),drag=exp(-dt*7),fade=exp(-dt*2.3),flow=dt*10;
+  for(let y=0,n=0;y<H;y++){
+   for(let x=0;x<W;x++,n++){
+    dx[n]=Math.max(-35,Math.min(35,dx[n]*decay+flow*vx[n]));dy[n]=Math.max(-35,Math.min(35,dy[n]*decay+flow*vy[n]));
+    vx[n]*=drag;vy[n]*=drag;groove[n]*=fade;
+    const u=(x-dx[n])/W,v=(y-dy[n])/H;
+    const wave=sin(5*u+t*.36+v*2),swell=cos(9*u-t*.28+v*3);
+    const ridge=.97-u*.67+.125*wave+.053*swell+.06*my;
+    const fire=exp(-12*(u-.08-.08*sin(.38*t))**2-32*(v+.065)**2);
+    const band=exp(-16*(v-ridge)**2)*Math.min(1,Math.max(.16,u*1.5));
+    const gold=exp(-34*(v-ridge+.15)**2),peach=exp(-36*(v-ridge-.19)**2);
+    const glow=exp(-13*(u-.95)**2-14*(v-.06)**2);
+    const haze=exp(-70*(v-.056+.076*wave)**2);
+    const tint=groove[n]*37;
+    p.data[n*4]=255-6*band-12*fire-tint*.12;
+    p.data[n*4+1]=248-132*fire-78*band-32*gold-53*peach-46*glow-15*haze-tint;
+    p.data[n*4+2]=237-151*fire-121*band-83*gold-26*peach-61*glow-28*haze-tint*1.8;
+    p.data[n*4+3]=255
    }
   }
   sm.putImageData(p,0,0);ctx.drawImage(sm.canvas,0,0,w,h);
   ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.96;ctx.drawImage(grain,0,0);
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.15;ctx.drawImage(grain,0,0);
-  for(const [u,v,r,f] of dots){
-   const x=u+.035*sin(t*.6+v*11)+mx*.07,y=(f>.5?1-v*.43:v*.43)-.12*(x-.5)+.06*sin(7*u+t*.5+f);
-   ctx.fillStyle=r>.52?'#fff9cf':'#a93908';ctx.globalAlpha=(1-v)*(.25+.2*sin(t*1.6+f*20));
-   ctx.fillRect(x*w,y*h,.7+r*1.5,.7+r*1.5)
+  for(const [u,v,f] of grains){
+   const n=Math.floor(v*H)*W+Math.floor(u*W);
+   const a=Math.min(1,Math.abs(groove[n])+Math.abs(dx[n]+dy[n])*.05);
+   const X=(u+dx[n]/W)*w,Y=(v+dy[n]/H)*h;
+   ctx.fillStyle=f>.4?'#fff7d2':'#ae4907';ctx.globalAlpha=.065+.13*u+(.55*a);
+   ctx.fillRect(X+sin(v*14+t*.6)*4,Y+cos(u*17+t*.44)*5,.85+f,.85+f)
   }
   ctx.globalAlpha=1
  }
 }
+hero.addEventListener('touchmove',e=>{if(paused||e.touches.length!==1||e.target.closest('a,button'))return;const r=hero.getBoundingClientRect(),q=e.touches[0];pushSand?.((q.clientX-r.left)/r.width,(q.clientY-r.top)/r.height,false)},{passive:true});
+hero.addEventListener('pointerdown',e=>{
+ if(!paused&&!e.target.closest('a,button')){
+  const r=hero.getBoundingClientRect();pushSand?.((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,true)
+ }
+});
 function preview(ctx,w,h,id){
  const grain=noise(w,h),size=Math.min(w,h);
- const points=Array.from({length:34000},()=>[random(),random(),(random()+random()+random()-1.5)*random()**2,random()]);
+ const points=Array.from({length:17500},()=>[random(),random(),(random()+random()+random()-1.5)*random()**2,random()]);
  const colors=[['#f36a21','#ffb617','#c43805'],['#2d619b','#14afa4','#7585ed'],['#e96036','#b73765','#f4a50a']][id];
  const fade=ctx.createLinearGradient(0,0,0,h);
  for(const [y,c] of [[0,.85],[.28,.42],[.45,0],[.57,0],[.8,.76],[1,.98]])fade.addColorStop(y,'rgba(255,255,255,'+c+')');
  const trail=[];
  return (t,mx,my)=>{
   ctx.fillStyle=['#ffe3a7','#d8f5f7','#ffe1d0'][id];ctx.fillRect(0,0,w,h);
-  const cx=w*(.55+mx*.29),cy=h*(.47+my*.22);
+  const cx=w*(w>h*1.45?.21+mx*.19:.5+mx*.18),cy=h*(.47+my*.22);
   trail.unshift([cx,cy]);if(trail.length>32)trail.pop();
   ctx.globalAlpha=.74;
   for(const [u,v,z,f] of points){
@@ -81,7 +115,7 @@ function preview(ctx,w,h,id){
     x=cx+r*cos(a);y=cy+r*sin(a)
    }else{
     const l=(u+t*(.12+.08*v))%1;
-    x=w*(.12+.52*l+.16*k+.125*sin(5*l+t*.89)+z*.24+mx*(l-.3));y=h*(l+z*.07)
+    x=Math.min(w,h*1.15)*(.12+.52*l+.16*k+.125*sin(5*l+t*.89)+z*.24+mx*(l-.3));y=h*(l+z*.07)
    }
    ctx.fillStyle=colors[k];ctx.fillRect(x,y,1.1+v,1.1+v)
   }
@@ -89,7 +123,7 @@ function preview(ctx,w,h,id){
   ctx.fillStyle=fade;ctx.fillRect(0,0,w,h)
  }
 }
-document.querySelectorAll('.hero canvas,.panels canvas').forEach((canvas,index)=>{
+document.querySelectorAll('.hero>canvas,.panels canvas').forEach((canvas,index)=>{
  const box=canvas.parentElement,ctx=canvas.getContext('2d');
  let draw,visible=false,hover=false,focus=false,touch=false,last=0,t=0,x=0,y=0,mx=0,my=0,frame;
  function tick(now){
@@ -112,7 +146,7 @@ document.querySelectorAll('.hero canvas,.panels canvas').forEach((canvas,index)=
   if(!frame)frame=requestAnimationFrame(tick)
  }
  if(!index)pause.addEventListener('click',update);
- box.onpointermove=e=>{const r=box.getBoundingClientRect();x=(e.clientX-r.left)/r.width-.5;y=(e.clientY-r.top)/r.height-.5};
+ box.onpointermove=e=>{const r=box.getBoundingClientRect();x=(e.clientX-r.left)/r.width-.5;y=(e.clientY-r.top)/r.height-.5;if(!index&&!paused&&e.pointerType!=='touch'&&!e.target.closest("a,button"))pushSand?.(x+.5,y+.5,false)};
  box.onpointerenter=()=>{hover=true;update()};
  box.onpointerleave=()=>{x=y=0;hover=false;update()};
  box.onfocus=()=>{focus=true;update()};box.onblur=()=>{focus=false;update()};
