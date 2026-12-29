@@ -44,23 +44,24 @@ const gallery=document.querySelector('#gallery'),hall=document.querySelector('#w
  viewer=document.querySelector('#viewer'),featured=document.querySelector('#featured'),
  count=list.length,wrap=i=>((i%count)+count)%count,number=i=>String(i).padStart(2,'0'),
  reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let index=0,pos=0,target=0,width=0,scale=0,raf=0,lastFrame=0,drag=null,blocked=false;
+let viewing=false,index=0,pos=0,target=0,width=0,scale=0,raf=0,lastFrame=0,drag=null,blocked=false;
 const frames=list.map(([file,name,key],i)=>{
  const button=document.createElement('button');
  button.innerHTML='<img draggable="false" loading="lazy" src="art/'+file+'.webp" alt=""><span>'+name+'<em>'+pages[key][1]+'</em></span>';
  button.onclick=e=>{if(!blocked||e.detail===0)view(i)};
- button.onfocus=()=>{if(button.matches(':focus-visible')&&!drag)jump(i)};
+ button.onfocus=()=>{if(button.matches(':focus-visible')&&!drag&&!viewing)jump(i)};
  hall.append(button);return button
 });
 function paint(){
  frames.forEach((el,i)=>{
   const d=wrap(i-pos+count/2)-count/2,a=Math.abs(d);
   const x=scale*(.078*d+.002*d*d*d);
-  const w=scale*(.062+.0047*a*a),h=scale*(.062+.0105*a*a)*Math.max(1,Math.min(1.45,750/width));
+  const w=scale*(.062+.0047*a*a),h=scale*(.062+.0105*a*a);
   const skew=.23*Math.tanh(d*.5);
   // Perspective across each print makes the outer edge closer to the viewer.
   el.style.transform='translateX('+x+'px) matrix3d('+[w/300,0,0,-skew/150,0,h/300,0,0,0,0,1,0,0,0,0,1].join(',')+')';
   el.style.zIndex=String(Math.round(100*a));
+  el.lastElementChild.style.opacity=Math.max(0,Math.min(1,(4-a)*2,(hall.clientHeight*.38-h*.7)/20));
   el.style.opacity=Math.max(0,Math.min(1,(4.94-a)*4));
   el.tabIndex=i===wrap(Math.round(pos))?0:-1;
  });
@@ -86,7 +87,7 @@ function go(n){
 function jump(i){go(Math.round(pos)+wrap(i-Math.round(pos)+count/2)-count/2)}
 new ResizeObserver(()=>{
  width=hall.clientWidth;if(!width)return;
- scale=Math.min(Math.max(width,Math.min(width*3.5,1050)),hall.clientHeight*3.3);
+ scale=Math.min(Math.max(width,Math.min(width*3.5,1050)),hall.clientHeight*3.05);
  paint()
 }).observe(hall);
 const arrival=new IntersectionObserver(([e])=>{
@@ -140,7 +141,7 @@ function view(i){
  img.src='art/'+file+'.webp';img.alt=name;
  viewer.querySelector('strong').textContent=name;
  link.textContent='体验'+pages[key][1]+'　↗';link.href='#'+key;
- if(!viewer.open)viewer.showModal();
+ viewing=true;if(!viewer.open)viewer.showModal();
  jump(index)
 }
 viewer.querySelector('a').onclick=()=>viewer.close();
@@ -148,3 +149,10 @@ viewer.querySelectorAll('div button').forEach((b,i)=>b.onclick=()=>view(index+(i
 viewer.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')view(index+(e.key==='ArrowRight'?1:-1))};
 viewer.onclick=e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()}};
 window.addEventListener('hashchange',()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+viewer.addEventListener('close',()=>{
+ viewing=false;
+ if(!home.hidden){
+  jump(index);
+  hall.focus({preventScroll:true})
+ }
+});
